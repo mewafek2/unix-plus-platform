@@ -1,0 +1,2 @@
+# Architecture decision record 001
+Retain existing TanStack Start, React, TypeScript, Tailwind, TanStack Query and Vitest. Do not replace the router or generated files. Preserve Lovable-managed configuration and follow AGENTS.md. Use feature modules and shared domain services. Database design is pending; do not edit Lovable-managed migrations. Decide independent backend ownership and integration before provisioning. Develop on a separate branch; require review and successful checks before merging. No production deployment.
