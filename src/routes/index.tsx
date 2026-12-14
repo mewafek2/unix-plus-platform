@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { featureFlags } from "../config/platform";
+import { platform, direction, featureFlags } from "../config/platform";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "UNIX PLUS — Platform Preview" }] }),
@@ -17,7 +17,7 @@ const admin = [["Overview","نظرة عامة"],["Courses & Diplomas","البر�
 const top = [["Home","الرئيسية"],["Events","الفعاليات"],["Courses","البرامج"],["Search","البحث"],["Notifications","الإشعارات"],["Messages","الرسائل"],["Bookmarks","المفضلة"],["Profile","الحساب"]];
 const courses = ["Applied AI for Work","Data Analysis with AI","AI Automation & Agents"];
 function Preview() {
-  const [ar,setAr] = useState(false);
+  const [ar,setAr] = useState(platform.defaultLanguage === "ar");
   const [management,setManagement] = useState(false);
   const [page,setPage] = useState("Welcome");
   const [search,setSearch] = useState("");
@@ -27,15 +27,15 @@ function Preview() {
   const go = (name:string) => { setPage(name === "Home" ? "Welcome" : name); setMenu(false); setSearch(""); };
   const home = page === "Welcome" || page === "Overview";
   const label = [...nav,...top].find(x=>x[0]===page);
-  return <div dir={ar?"rtl":"ltr"} lang={ar?"ar":"en"} className="min-h-screen bg-slate-50 text-slate-900">
+  return <div dir={direction(ar?"ar":"en")} lang={ar?"ar":"en"} className="min-h-screen bg-slate-50 text-slate-900">
     <header className="sticky top-0 z-20 flex flex-wrap items-center gap-4 border-b bg-white px-5 py-4">
-      <button className="md:hidden rounded border px-3 py-2" onClick={()=>setMenu(!menu)} aria-expanded={menu}>☰</button>
+      <button className="md:hidden rounded border px-3 py-2" onClick={()=>setMenu(!menu)} aria-label={tr("Toggle navigation","فتح القائمة")} aria-expanded={menu}>☰</button>
       <button className="text-xl font-black tracking-tight" onClick={()=>go(management?"Overview":"Welcome")}>UNIX <span className="text-teal-600">PLUS</span></button>
       <div className="hidden flex-1 flex-wrap gap-4 text-sm lg:flex">{!management && top.map(([en,a])=><button key={en} onClick={()=>go(en)} className="hover:text-teal-700">{tr(en,a)}</button>)}</div>
       <div className="ms-auto flex gap-2 text-sm"><button className="rounded-lg border px-3 py-2" onClick={()=>setAr(!ar)}>{ar?"English":"العربية"}</button><button className="rounded-lg bg-slate-900 px-3 py-2 text-white" onClick={()=>{setManagement(!management);go(management?"Welcome":"Overview");}}>{management?tr("Student preview","واجهة المتدرب"):tr("Admin preview","واجهة الإدارة")}</button></div>
     </header>
     <div className="mx-auto flex max-w-[1600px]">
-      <aside className={(menu?"block":"hidden")+" w-64 shrink-0 border-e bg-white p-4 md:block"}>
+      <aside className={(menu?"block":"hidden")+" absolute z-10 w-64 shrink-0 border-e bg-white p-4 shadow-lg md:static md:block md:shadow-none"}>
         <p className="mb-4 px-3 text-xs font-bold uppercase tracking-widest text-slate-500">{management?tr("Management","الإدارة"):tr("Learning space","مساحة التعلم")}</p>
         <nav aria-label="Sections" className="space-y-1">{nav.map(([en,a])=><button key={en} onClick={()=>go(en)} aria-current={page===en?"page":undefined} className={"block w-full rounded-lg px-3 py-2.5 text-start text-sm "+(page===en?"bg-teal-50 font-bold text-teal-800":"text-slate-600 hover:bg-slate-100")}>{tr(en,a)}</button>)}</nav>
         {!management && <nav className="mt-4 space-y-1 border-t pt-4 lg:hidden">{top.map(([en,a])=><button key={en} onClick={()=>go(en)} className="block w-full px-3 py-2 text-start text-sm">{tr(en,a)}</button>)}</nav>}
