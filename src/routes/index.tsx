@@ -7,14 +7,15 @@ export const Route = createFileRoute("/")({
   component: Preview,
 });
 
-const student = [
+type NavEntry = [string, string];
+const student: NavEntry[] = [
   ["Welcome","مرحبًا"],["What's New","الجديد"],["Live Workshops","الورش المباشرة"],["Resources","المصادر"],["YouTube Videos","الفيديوهات"],["Pro Access","العضوية المميزة"],["Workshop Recordings","التسجيلات"],
-  ...(featureFlags.community ? [["Pro Community","المجتمع"]] : []),
-  ...(featureFlags.officeHours ? [["Office Hours","لقاءات المدربين"]] : []),
+  ...(featureFlags.community ? ([["Pro Community","المجتمع"]] as NavEntry[]) : []),
+  ...(featureFlags.officeHours ? ([["Office Hours","لقاءات المدربين"]] as NavEntry[]) : []),
   ["AI Starter","ابدأ التعلم"],["My Courses","كورساتي"],["My Projects","مشروعاتي"],["Certifications","الشهادات"],["YouTube Channel","قناة يوتيوب"],["Support","الدعم"],
 ];
-const admin = [["Overview","نظرة عامة"],["Courses & Diplomas","البرامج"],["Groups & Instructors","المجموعات والمدربون"],["Workshops & Events","الورش والفعاليات"],["Recordings & Resources","التسجيلات والمصادر"],["Projects & Assessments","المشروعات والتقييمات"],["Certificates","الشهادات"],["CRM & Leads","العملاء"],["Orders & Payments","الطلبات والمدفوعات"],["Memberships","العضويات"],["Pricing & Discounts","التسعير"],["System Health","صحة النظام"]];
-const top = [["Home","الرئيسية"],["Events","الفعاليات"],["Courses","البرامج"],["Search","البحث"],["Notifications","الإشعارات"],["Messages","الرسائل"],["Bookmarks","المفضلة"],["Profile","الحساب"]];
+const admin: NavEntry[] = [["Overview","نظرة عامة"],["Courses & Diplomas","البرامج"],["Groups & Instructors","المجموعات والمدربون"],["Workshops & Events","الورش والفعاليات"],["Recordings & Resources","التسجيلات والمصادر"],["Projects & Assessments","المشروعات والتقييمات"],["Certificates","الشهادات"],["CRM & Leads","العملاء"],["Orders & Payments","الطلبات والمدفوعات"],["Memberships","العضويات"],["Pricing & Discounts","التسعير"],["System Health","صحة النظام"]];
+const top: NavEntry[] = [["Home","الرئيسية"],["Events","الفعاليات"],["Courses","البرامج"],["Search","البحث"],["Notifications","الإشعارات"],["Messages","الرسائل"],["Bookmarks","المفضلة"],["Profile","الحساب"]];
 const courses = ["Applied AI for Work","Data Analysis with AI","AI Automation & Agents"];
 function Preview() {
   const [ar,setAr] = useState(platform.defaultLanguage === "ar");
