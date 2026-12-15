@@ -1,0 +1,16 @@
+grant update(feedback,status) on public.student_projects to authenticated;
+grant update(reply) on public.student_messages to authenticated;
+grant update(reply,status) on public.support_tickets to authenticated;
+grant insert(user_id,title,certificate_code) on public.student_certificates to authenticated;
+grant insert(user_id,title,body) on public.student_notifications to authenticated;
+create policy manager_update on public.student_projects for update to authenticated using(private.is_global_manager()) with check(private.is_global_manager());
+create policy manager_update on public.student_messages for update to authenticated using(private.is_global_manager()) with check(private.is_global_manager());
+create policy manager_update on public.support_tickets for update to authenticated using(private.is_global_manager()) with check(private.is_global_manager());
+create policy manager_insert on public.student_certificates for insert to authenticated with check(private.is_global_manager());
+create policy manager_insert on public.student_notifications for insert to authenticated with check(private.is_global_manager());
+create table public.learning_events(id uuid primary key default gen_random_uuid(),title_ar text not null,title_en text not null,group_id uuid references public.learning_groups(id),starts_at timestamptz not null,ends_at timestamptz not null,meeting_url text,published boolean not null default false,check(ends_at>starts_at),check(meeting_url is null or meeting_url like 'https://%'));
+alter table public.learning_events enable row level security;
+grant select,insert,update on public.learning_events to authenticated;
+create policy event_read on public.learning_events for select to authenticated using(private.is_global_manager() or (published and (group_id is null or exists(select 1 from public.learning_groups g where g.id=group_id))));
+create policy event_create on public.learning_events for insert to authenticated with check(private.is_global_manager());
+create policy event_update on public.learning_events for update to authenticated using(private.is_global_manager()) with check(private.is_global_manager());
