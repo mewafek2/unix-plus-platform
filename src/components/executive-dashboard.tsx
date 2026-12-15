@@ -5,7 +5,7 @@ const tables=["sales_orders","payment_reconciliation","crm_opportunities","crm_c
 export function ExecutiveDashboard({session,ar,go}:{session:Session;ar:boolean;go:(page:string)=>void}){
 const [data,setData]=useState<Record<string,Row[]>>({}),[error,setError]=useState(false),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0);
 const tr=(e:string,a:string)=>ar?a:e;
-useEffect(()=>{let live=true;setLoading(true);setError(false);Promise.all(tables.map(t=>request<Row[]>("/rest/v1/"+t+"?select=*",session.access_token))).then(rows=>{if(live)setData(Object.fromEntries(tables.map((t,i)=>[t,rows[i]])));}).catch(()=>{if(live)setError(true)}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[session.access_token,revision]);
+useEffect(()=>{let live=true;setLoading(true);setError(false);Promise.all(tables.map(t=>request<Row[]>("/rest/v1/"+t+"?select=*",session.access_token))).then(rows=>{if(live)setData(Object.fromEntries(tables.map((t,i)=>[t,rows[i]??[]])));}).catch(()=>{if(live)setError(true)}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[session.access_token,revision]);
 const orders=data["sales_orders"]??[],payments=data["payment_reconciliation"]??[],opps=data["crm_opportunities"]??[],enrollments=data["enrollments"]??[],grants=data["access_grants"]??[];
 const sum=(rows:Row[],key:string)=>rows.reduce((n,r)=>n+Number(r[key]??0),0);
 const now=Date.now(),active=(r:Row)=>!r["revoked_at"]&&!r["suspended"]&&Date.parse(String(r["starts_at"]))<=now&&(!r["ends_at"]||Date.parse(String(r["ends_at"]))>now);
