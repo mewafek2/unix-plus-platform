@@ -1,0 +1,26 @@
+create function private.has_finance_role() returns boolean language sql stable security definer set search_path='' as $$ select private.is_global_manager() or exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and role='finance' and branch_id is null) $$;
+create function private.has_sales_role() returns boolean language sql stable security definer set search_path='' as $$ select private.has_finance_role() or exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and role='sales' and branch_id is null) $$;
+revoke all on function private.has_finance_role(),private.has_sales_role() from public,anon;
+grant execute on function private.has_finance_role(),private.has_sales_role() to authenticated;
+create policy sales_read on public.crm_customers for select to authenticated using(private.has_sales_role()); create policy sales_insert on public.crm_customers for insert to authenticated with check(private.has_sales_role());
+create policy sales_read on public.crm_opportunities for select to authenticated using(private.has_sales_role()); create policy sales_insert on public.crm_opportunities for insert to authenticated with check(private.has_sales_role());
+create policy sales_read on public.sales_orders for select to authenticated using(private.has_sales_role()); create policy sales_insert on public.sales_orders for insert to authenticated with check(private.has_sales_role());
+create policy sales_read on public.sales_payments for select to authenticated using(private.has_sales_role()); create policy sales_insert on public.sales_payments for insert to authenticated with check(private.has_sales_role());
+create policy finance_approval on public.sales_payments for update to authenticated using(private.has_finance_role()) with check(private.has_finance_role());
+create table public.sales_refunds(id uuid primary key default gen_random_uuid(),payment_id uuid not null references public.sales_payments(id),amount numeric(12,2) not null check(amount>0),reference text not null unique,reason text not null,created_at timestamptz not null default now());
+alter table public.sales_refunds enable row level security;
+grant select,insert on public.sales_refunds to authenticated;
+create policy finance_refund_read on public.sales_refunds for select to authenticated using(private.has_finance_role());
+create policy finance_refund_insert on public.sales_refunds for insert to authenticated with check(private.has_finance_role());
+create function private.record_refund() returns trigger language plpgsql security definer set search_path='' as $$ declare p public.sales_payments%rowtype; refunded numeric; begin
+select * into p from public.sales_payments where id=new.payment_id for update;
+if p.status is distinct from 'verified' then raise exception 'Only verified payments may be refunded'; end if;
+select coalesce(sum(amount),0) into refunded from public.sales_refunds where payment_id=p.id;
+if refunded+new.amount>p.amount then raise exception 'Refund exceeds payment'; end if;
+update public.access_grants set revoked_at=now() where source_ref='order:'||p.order_id::text and revoked_at is null;
+insert into public.finance_audit(actor_id,entity_id,action) values(auth.uid(),new.id,'refund:recorded');return new;end $$;
+revoke all on function private.record_refund() from public,anon,authenticated;
+create trigger record_refund before insert on public.sales_refunds for each row execute function private.record_refund();
+create view public.payment_reconciliation with (security_invoker=true) as select p.id,p.order_id,p.reference,p.amount,p.status,coalesce(sum(r.amount),0) refunded,p.amount-coalesce(sum(r.amount),0) net_amount from public.sales_payments p left join public.sales_refunds r on r.payment_id=p.id where p.status='verified' group by p.id;
+grant select on public.payment_reconciliation to authenticated;
+create policy finance_audit_read on public.finance_audit for select to authenticated using(private.has_finance_role());
