@@ -22,3 +22,13 @@ export const roles = (token:string) => request<Role[]>("/rest/v1/staff_roles?sel
 export const grants = (token:string) => request<Grant[]>("/rest/v1/access_grants?select=kind,starts_at,ends_at,revoked_at",token);
 export function canManage(items: Role[]) { return items.some(r => r.branch_id === null && ["owner","admin"].includes(r.role)); }
 export function activeGrants(items: Grant[], now = Date.now()) { return items.filter(g=>!g.revoked_at && Date.parse(g.starts_at)<=now && (!g.ends_at || Date.parse(g.ends_at)>now)); }
+
+export const refreshSession = (refresh_token:string) => request<Session>("/auth/v1/token?grant_type=refresh_token",undefined,{refresh_token});
+export const changePassword = (token:string,password:string) => request<unknown>("/auth/v1/user",token,{password},"PUT");
+export type Profile = {id:string;display_name:string;language:string};
+export async function ensureProfile(session:Session):Promise<Profile> {
+ const rows=await request<Profile[]>("/rest/v1/profiles?select=id,display_name,language",session.access_token);
+ if(rows[0]) return rows[0];
+ await request<unknown>("/rest/v1/profiles",session.access_token,{id:session.user.id});
+ return {id:session.user.id,display_name:"",language:"ar"};
+}
