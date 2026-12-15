@@ -21,7 +21,7 @@ const student: NavEntry[] = [
   ...(featureFlags.officeHours ? ([["Office Hours","لقاءات المدربين"]] as NavEntry[]) : []),
   ["AI Starter","ابدأ التعلم"],["My Courses","كورساتي"],["My Projects","مشروعاتي"],["Certifications","الشهادات"],["YouTube Channel","قناة يوتيوب"],["Support","الدعم"],
 ];
-const admin: NavEntry[] = [["Overview","نظرة عامة"],["Courses & Diplomas","البرامج"],["Groups & Instructors","المجموعات والمدربون"],["Workshops & Events","الورش والفعاليات"],["Recordings & Resources","التسجيلات والمصادر"],["Projects & Assessments","المشروعات والتقييمات"],["Certificates","الشهادات"],["CRM & Leads","العملاء"],["Orders & Payments","الطلبات والمدفوعات"],["Memberships","العضويات"],["Pricing & Discounts","التسعير"],["Student Services","خدمات الطلاب"],["System Health","صحة النظام"]];
+const admin: NavEntry[] = [["Overview","نظرة عامة"],["Courses & Diplomas","البرامج"],["Groups & Instructors","المجموعات والمدربون"],["Workshops & Events","الورش والفعاليات"],["Recordings & Resources","التسجيلات والمصادر"],["Projects & Assessments","المشروعات والتقييمات"],["Certificates","الشهادات"],["CRM & Leads","العملاء"],["Orders & Payments","الطلبات والمدفوعات"],["Memberships","العضويات"],["Pricing & Discounts","التسعير"],["Attendance","الحضور"],["Student Services","خدمات الطلاب"],["System Health","صحة النظام"]];
 const top: NavEntry[] = [["Home","الرئيسية"],["Events","الفعاليات"],["Courses","البرامج"],["Search","البحث"],["Notifications","الإشعارات"],["Messages","الرسائل"],["Bookmarks","المفضلة"],["Profile","الحساب"]];
 
 function Preview() {
@@ -29,6 +29,7 @@ function Preview() {
   const [authMode,setAuthMode]=useState<"login"|"signup"|"recover">("login");
   const [showPassword,setShowPassword]=useState(false);
   const [session,setSession] = useState<Session|null>(null);
+  const [instructor,setInstructor]=useState(false);
   const [allowed,setAllowed] = useState(false);
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
@@ -47,7 +48,7 @@ function Preview() {
     const timer=window.setInterval(()=>{
       void refreshSession(session.refresh_token).then(async s=>{
         const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);
-        setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);
+        setInstructor(r.some(x=>x.role==="instructor"));setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);
         if(!canManage(r)){setManagement(false);}
       }).catch(()=>{setSession(null);setAllowed(false);setManagement(false);});
     }, 15*60*1000);
@@ -68,7 +69,7 @@ function Preview() {
   const [search,setSearch] = useState("");
   const [menu,setMenu] = useState(false);
   const tr = (en:string, arabic:string) => ar ? arabic : en;
-  const nav = management ? admin : student;
+  const nav = management ? admin : instructor?[...student,["Instructor Dashboard","لوحة المدرب"] as NavEntry]:student;
   const go = (name:string) => { setPage(name === "Home" ? "Welcome" : name); setMenu(false); setSearch(""); };
   const home = page === "Welcome" || page === "Overview";
   const label = [...nav,...top].find(x=>x[0]===page);
@@ -95,7 +96,7 @@ function Preview() {
           {!management?<StudentHome session={session} ar={ar} go={go}/>:<><div className="mt-7 grid gap-4 sm:grid-cols-3">{(management?[["48,500 EGP","Collected revenue"],["96","Enrollments"],["180","Pro members"]]:[["3","My courses"],["2","Upcoming workshops"],["1","Certificates"]]).map(([v,t])=><article key={t} className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">{t}</p><p className="mt-2 text-3xl font-bold">{v}</p><p className="mt-2 text-xs text-slate-500">Demo</p></article>)}</div>
           <h2 className="mb-4 mt-9 text-xl font-bold">{management?tr("Management workspace","مساحة الإدارة"):tr("Continue learning","استكمل التعلم")}</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{admin.slice(1,7).map(x=>x[0]).map((t,i)=><article key={t} className="overflow-hidden rounded-2xl border bg-white"><div className={"flex h-28 items-end p-5 text-3xl font-black text-white "+["bg-teal-700","bg-indigo-700","bg-slate-700"][i%3]}>0{i+1}</div><div className="p-5"><h3 className="font-bold">{t}</h3><p className="mt-2 text-xs text-slate-500">{tr("Sample content","محتوى تجريبي")}</p><button className="mt-4 text-sm font-semibold text-teal-700" onClick={()=>go(management?t:"My Courses")}>{tr("Open section","فتح القسم")} →</button></div></article>)}</div>
-        </>}</> : <section className="rounded-2xl border bg-white p-6"><h1 className="text-3xl font-bold">{label?tr(label[0],label[1]):page}</h1>{management&&page==="Search" && <><input aria-label="Search sections" className="mt-5 w-full rounded-lg border p-3" value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search sections","ابحث في الأقسام")}/><div className="mt-4 grid gap-2">{student.filter(x=>x.join(" ").toLowerCase().includes(search.toLowerCase())).map(([en,a])=><button key={en} className="rounded border p-3 text-start" onClick={()=>go(en)}>{tr(en,a)}</button>)}</div></>}{management&&allowed&&["Workshops & Events","Projects & Assessments","Certificates","Student Services"].includes(page)&&<ManagementWorkspace key={page} session={session} ar={ar} page={page}/>}{!management&&["Events","Resources","Search","Bookmarks","Notifications","Messages","Profile","My Projects","Certifications","Support"].includes(page)&&<StudentWorkspace key={page} session={session} ar={ar} page={page} go={go}/>}{["Courses","My Courses","Courses & Diplomas","Groups & Instructors","Recordings & Resources"].includes(page)&&<LearningPanel key={page} session={session} ar={ar} page={page}/>}<button className="mt-8 rounded-lg border px-4 py-2" onClick={()=>go(management?"Overview":"Welcome")}>{tr("Back to overview","العودة للرئيسية")}</button></section>}
+        </>}</> : <section className="rounded-2xl border bg-white p-6"><h1 className="text-3xl font-bold">{label?tr(label[0],label[1]):page}</h1>{management&&page==="Search" && <><input aria-label="Search sections" className="mt-5 w-full rounded-lg border p-3" value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search sections","ابحث في الأقسام")}/><div className="mt-4 grid gap-2">{student.filter(x=>x.join(" ").toLowerCase().includes(search.toLowerCase())).map(([en,a])=><button key={en} className="rounded border p-3 text-start" onClick={()=>go(en)}>{tr(en,a)}</button>)}</div></>}{!management&&instructor&&page==="Instructor Dashboard"&&<ManagementWorkspace key={page} session={session} ar={ar} page={page}/>}{management&&allowed&&["Workshops & Events","Projects & Assessments","Certificates","Student Services","Attendance"].includes(page)&&<ManagementWorkspace key={page} session={session} ar={ar} page={page}/>}{!management&&["Events","Resources","Search","Bookmarks","Notifications","Messages","Profile","My Projects","Certifications","Support"].includes(page)&&<StudentWorkspace key={page} session={session} ar={ar} page={page} go={go}/>}{["Courses","My Courses","Courses & Diplomas","Groups & Instructors","Recordings & Resources"].includes(page)&&<LearningPanel key={page} session={session} ar={ar} page={page}/>}<button className="mt-8 rounded-lg border px-4 py-2" onClick={()=>go(management?"Overview":"Welcome")}>{tr("Back to overview","العودة للرئيسية")}</button></section>}
       </main>
     </div>
   </div>;
