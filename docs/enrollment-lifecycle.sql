@@ -1,0 +1,8 @@
+alter table public.enrollments add column starts_at timestamptz not null default now(), add column ends_at timestamptz, add column suspended boolean not null default false, add constraint enrollment_dates check(ends_at is null or ends_at>starts_at);
+grant insert,update on public.enrollments to authenticated;
+create policy admin_insert_enrollment on public.enrollments for insert to authenticated with check(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin')));
+create policy admin_update_enrollment on public.enrollments for update to authenticated using(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin'))) with check(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin')));
+create policy admin_profile_directory on public.profiles for select to authenticated using(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin')));
+create policy admin_staff_directory on public.staff_roles for select to authenticated using(user_id=(select auth.uid()));
+alter policy own_group on public.learning_groups using(exists(select 1 from public.enrollments e where e.group_id=learning_groups.id and e.user_id=(select auth.uid()) and not e.suspended and e.starts_at<=now() and (e.ends_at is null or e.ends_at>now())));
+create policy assigned_instructor_group on public.learning_groups for select to authenticated using(instructor_id=(select auth.uid()));
