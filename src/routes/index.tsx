@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { platform, direction, featureFlags } from "../config/platform";
 
-import { signIn, signUp, signOut, recover, roles, grants, canManage, activeGrants, type Session } from "../lib/platform-auth";
+import { signIn, signUp, signOut, recover, roles, grants, canManage, activeGrants, ensureProfile, refreshSession, changePassword, type Session } from "../lib/platform-auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "UNIX PLUS — Platform Preview" }] }),
@@ -27,12 +27,30 @@ function Preview() {
   const [notice,setNotice] = useState("");
   const [busy,setBusy] = useState(false);
   const [memberships,setMemberships] = useState<string[]>([]);
+  const [recoveryToken,setRecoveryToken] = useState("");
+  useEffect(()=>{
+    const hash=new URLSearchParams(window.location.hash.slice(1));
+    const token=hash.get("access_token");
+    if(hash.get("type")==="recovery" && token){setRecoveryToken(token);window.history.replaceState(null,"",window.location.pathname+window.location.search);}
+  },[]);
+  useEffect(()=>{
+    if(recoveryToken) return <main dir={ar?"rtl":"ltr"} className="grid min-h-screen place-items-center p-6"><form className="space-y-4 rounded border p-8" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await changePassword(recoveryToken,password);await signOut(recoveryToken).catch(()=>{});setRecoveryToken("");setPassword("");setNotice(tr("Password changed. Sign in.","تم تغيير كلمة المرور. سجل الدخول."));}catch{setNotice(tr("Reset failed","تعذر تغيير كلمة المرور"));}finally{setBusy(false);}}}><h1>{tr("New password","كلمة مرور جديدة")}</h1><input aria-label={tr("New password","كلمة مرور جديدة")} type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} className="rounded border p-3"/><button disabled={busy} className="block rounded bg-teal-700 p-3 text-white">{tr("Save","حفظ")}</button><p role="status">{notice}</p></form></main>;
+  if(!session) return;
+    const timer=window.setInterval(()=>{
+      void refreshSession(session.refresh_token).then(async s=>{
+        const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);
+        setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);
+        if(!canManage(r)){setManagement(false);setPage("Welcome");}
+      }).catch(()=>{setSession(null);setAllowed(false);setManagement(false);});
+    }, 15*60*1000);
+    return ()=>window.clearInterval(timer);
+  },[session]);
   async function authenticate(mode: "login"|"signup"|"recover") {
     setBusy(true); setNotice("");
     try {
       if(mode==="signup"){await signUp(email,password);setNotice("Check your email / راجع بريدك الإلكتروني");}
       else if(mode==="recover"){await recover(email);setNotice("Check your email / راجع بريدك الإلكتروني");}
-      else {const s=await signIn(email,password); const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);}
+      else {const s=await signIn(email,password); await ensureProfile(s); const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);setPassword("");}
     } catch {setNotice("Unable to complete request / تعذر تنفيذ الطلب");}
     finally {setBusy(false);}
   }
