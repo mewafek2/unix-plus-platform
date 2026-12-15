@@ -1,0 +1,6 @@
+import {useState} from "react";
+import {request} from "../lib/platform-auth";
+export function CertificateVerification({ar}:{ar:boolean}){
+ const [code,setCode]=useState(""),[result,setResult]=useState<{title:string;issued_at:string}[]|null>(null),[error,setError]=useState(false);
+ return <form className="mx-auto max-w-xl space-y-3 rounded-xl border bg-white p-5" onSubmit={async e=>{e.preventDefault();setError(false);setResult(null);try{setResult(await request<{title:string;issued_at:string}[]>("/rest/v1/rpc/verify_certificate",undefined,{code:code.trim()}));}catch{setError(true);}}}><h2 className="font-bold">{ar?"التحقق من الشهادة":"Verify certificate"}</h2><input required value={code} onChange={e=>setCode(e.target.value)} className="w-full rounded border p-3" placeholder={ar?"رقم الشهادة":"Certificate code"}/><button className="rounded bg-teal-700 p-3 text-white">{ar?"تحقق":"Verify"}</button>{error&&<p>{ar?"تعذر التحقق":"Verification unavailable"}</p>}{result&&<p role="status">{result.length?(ar?"شهادة سارية: ":"Valid certificate: ")+result[0]!.title+" · "+new Date(result[0]!.issued_at).toLocaleDateString():ar?"لم يتم العثور على شهادة سارية":"No valid certificate found"}</p>}</form>;
+}
