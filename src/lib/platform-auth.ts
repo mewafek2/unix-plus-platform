@@ -32,3 +32,16 @@ export async function ensureProfile(session:Session):Promise<Profile> {
  await request<unknown>("/rest/v1/profiles",session.access_token,{id:session.user.id});
  return {id:session.user.id,display_name:"",language:"ar"};
 }
+
+export async function uploadLearningFile(file:File,token:string){
+ const ext=file.name.toLowerCase().split(".").pop();
+ if(!["pdf","html","htm"].includes(ext??"")||file.size>20971520)throw Error("PDF or HTML, max 20 MB");
+ const path=crypto.randomUUID()+"."+(ext==="pdf"?"pdf":"html");
+ const res=await fetch(base+"/storage/v1/object/learning-private/"+path,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":ext==="pdf"?"application/pdf":"text/html","x-upsert":"false"},body:file});
+ if(!res.ok)throw Error("Upload failed");
+ return path;
+}
+export async function signedLearningFile(path:string,token:string){
+ const result=await request<{signedURL:string}>("/storage/v1/object/sign/learning-private/"+encodeURIComponent(path),token,{expiresIn:300});
+ return base+"/storage/v1"+result.signedURL;
+}
