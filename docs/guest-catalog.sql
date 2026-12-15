@@ -1,0 +1,1 @@
+grant select on public.programs to anon; create policy guest_catalog on public.programs for select to anon using(published);
