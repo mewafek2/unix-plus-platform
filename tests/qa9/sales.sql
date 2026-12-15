@@ -1,0 +1,30 @@
+begin;
+create temporary table results(k text,v text) on commit drop;
+do $qa$
+declare u uuid:=gen_random_uuid(); c uuid; p uuid; o uuid; a uuid; b uuid; r text:=u::text; n numeric;
+begin
+insert into auth.users(id) values(u);
+perform set_config('request.jwt.claim.sub',r,true);
+insert into public.crm_customers(name,user_id) values('QA9',u) returning id into c;
+insert into public.programs(title_ar,title_en,kind) values('اختبار','QA9','course') returning id into p;
+insert into public.program_prices(program_id,price) values(p,1200);
+insert into public.discount_offers(program_id,code,percent,starts_at,ends_at,active) values(p,r,15,now()-interval '1 hour',now()+interval '1 hour',true);
+insert into public.sales_orders(customer_id,program_id,discount_code) values(c,p,r) returning id,total into o,n;
+insert into results values('total',n);
+insert into public.crm_opportunities(customer_id,program_id,expected_value) values(c,p,n) returning id into a;
+update public.crm_opportunities set stage='won' where id=a;
+insert into results select 'won',count(*) from public.crm_opportunities where id=a and stage='won';
+insert into public.sales_installments(order_id,due_date,amount) values(o,current_date,510),(o,current_date+30,510);
+insert into results select 'scheduled',sum(amount) from public.sales_installments where order_id=o;
+insert into public.sales_payments(order_id,amount,method,reference) values(o,510,'cash',r) returning id into a;
+update public.sales_payments set status='rejected' where id=a;
+insert into results select 'rejected grants',count(*) from public.access_grants where user_id=u;
+insert into results select 'rejected net',sum(net_amount) from public.payment_reconciliation where order_id=o;
+insert into public.staff_roles(user_id,role) values(u,'finance');
+insert into auth.users(id) values(p);
+insert into public.staff_roles(user_id,role) values(p,'sales');
+insert into public.sales_orders(customer_id,program_id,sales_rep_id,commission_percent) values(c,p,p,5) returning id into o;
+insert into results select 'commission basis',total*commission_percent/100 from public.sales_orders where id=o;
+end $qa$;
+select * from results;
+rollback;
