@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { GuestCatalog } from "../components/guest-catalog";
+import { StudentHome } from "../components/student-home";
 import { LearningPanel } from "../components/learning-panel";
 import { platform, direction, featureFlags } from "../config/platform";
 
@@ -20,7 +21,7 @@ const student: NavEntry[] = [
 ];
 const admin: NavEntry[] = [["Overview","نظرة عامة"],["Courses & Diplomas","البرامج"],["Groups & Instructors","المجموعات والمدربون"],["Workshops & Events","الورش والفعاليات"],["Recordings & Resources","التسجيلات والمصادر"],["Projects & Assessments","المشروعات والتقييمات"],["Certificates","الشهادات"],["CRM & Leads","العملاء"],["Orders & Payments","الطلبات والمدفوعات"],["Memberships","العضويات"],["Pricing & Discounts","التسعير"],["System Health","صحة النظام"]];
 const top: NavEntry[] = [["Home","الرئيسية"],["Events","الفعاليات"],["Courses","البرامج"],["Search","البحث"],["Notifications","الإشعارات"],["Messages","الرسائل"],["Bookmarks","المفضلة"],["Profile","الحساب"]];
-const courses = ["Applied AI for Work","Data Analysis with AI","AI Automation & Agents"];
+
 function Preview() {
   const [authOpen,setAuthOpen]=useState(false);
   const [authMode,setAuthMode]=useState<"login"|"signup"|"recover">("login");
@@ -45,7 +46,7 @@ function Preview() {
       void refreshSession(session.refresh_token).then(async s=>{
         const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);
         setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);
-        if(!canManage(r)){setManagement(false);setPage("Welcome");}
+        if(!canManage(r)){setManagement(false);}
       }).catch(()=>{setSession(null);setAllowed(false);setManagement(false);});
     }, 15*60*1000);
     return ()=>window.clearInterval(timer);
@@ -86,13 +87,13 @@ function Preview() {
         {!management && <nav className="mt-4 space-y-1 border-t pt-4 lg:hidden">{top.map(([en,a])=><button key={en} onClick={()=>go(en)} className="block w-full px-3 py-2 text-start text-sm">{tr(en,a)}</button>)}</nav>}
       </aside>
       <main className="min-w-0 flex-1 p-5 md:p-9">
-        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">{tr("Authenticated preview · fictional learning and payment data","معاينة بحساب حقيقي · بيانات التعليم والمدفوعات افتراضية")}</div>
+        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">{tr("Authenticated preview · admin demo metrics only","معاينة بحساب حقيقي · مؤشرات الإدارة التجريبية فقط")}</div>
         <p className="mb-4 text-sm">{session.user.email} · {memberships.join(", ") || tr("No active grants","لا توجد عضويات نشطة")}</p>{home ? <>
           <section className="rounded-3xl bg-slate-900 p-8 text-white md:p-12"><p className="mb-4 text-xs font-bold tracking-widest text-teal-300">KNOWLEDGE · GROWTH · IMPACT</p><h1 className="text-3xl font-bold md:text-5xl">{management?tr("Your business at a glance","أعمالك في نظرة واحدة"):tr("Your next chapter starts here.","رحلتك القادمة تبدأ هنا.")}</h1><p className="mt-4 max-w-xl text-slate-300">{management?tr("Learning, operations and sales in one workspace.","التعليم والتشغيل والمبيعات في مساحة واحدة."):tr("Build practical skills. Create real projects. Keep growing.","طوّر مهاراتك العملية ونفّذ مشروعات حقيقية.")}</p><button onClick={()=>go(management?"Courses & Diplomas":"Courses")} className="mt-7 rounded-xl bg-teal-300 px-5 py-3 font-bold text-slate-900">{management?tr("Manage programs","إدارة البرامج"):tr("Explore courses","استكشف البرامج")} ↗</button></section>
-          <div className="mt-7 grid gap-4 sm:grid-cols-3">{(management?[["48,500 EGP","Collected revenue"],["96","Enrollments"],["180","Pro members"]]:[["3","My courses"],["2","Upcoming workshops"],["1","Certificates"]]).map(([v,t])=><article key={t} className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">{t}</p><p className="mt-2 text-3xl font-bold">{v}</p><p className="mt-2 text-xs text-slate-500">Demo</p></article>)}</div>
+          {!management?<StudentHome session={session} ar={ar} go={go}/>:<><div className="mt-7 grid gap-4 sm:grid-cols-3">{(management?[["48,500 EGP","Collected revenue"],["96","Enrollments"],["180","Pro members"]]:[["3","My courses"],["2","Upcoming workshops"],["1","Certificates"]]).map(([v,t])=><article key={t} className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">{t}</p><p className="mt-2 text-3xl font-bold">{v}</p><p className="mt-2 text-xs text-slate-500">Demo</p></article>)}</div>
           <h2 className="mb-4 mt-9 text-xl font-bold">{management?tr("Management workspace","مساحة الإدارة"):tr("Continue learning","استكمل التعلم")}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{(management?admin.slice(1,7).map(x=>x[0]):courses).map((t,i)=><article key={t} className="overflow-hidden rounded-2xl border bg-white"><div className={"flex h-28 items-end p-5 text-3xl font-black text-white "+["bg-teal-700","bg-indigo-700","bg-slate-700"][i%3]}>0{i+1}</div><div className="p-5"><h3 className="font-bold">{t}</h3><p className="mt-2 text-xs text-slate-500">{tr("Sample content","محتوى تجريبي")}</p><button className="mt-4 text-sm font-semibold text-teal-700" onClick={()=>go(management?t:"My Courses")}>{tr("Open section","فتح القسم")} →</button></div></article>)}</div>
-        </> : <section className="rounded-2xl border bg-white p-6"><h1 className="text-3xl font-bold">{label?tr(label[0],label[1]):page}</h1><p className="mt-3 text-slate-500">{tr("Section preview — live functionality will be implemented and tested separately.","معاينة القسم — سيتم تنفيذ الوظائف الفعلية واختبارها بشكل مستقل.")}</p>{page==="Search" && <><input aria-label="Search sections" className="mt-5 w-full rounded-lg border p-3" value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search sections","ابحث في الأقسام")}/><div className="mt-4 grid gap-2">{student.filter(x=>x.join(" ").toLowerCase().includes(search.toLowerCase())).map(([en,a])=><button key={en} className="rounded border p-3 text-start" onClick={()=>go(en)}>{tr(en,a)}</button>)}</div></>}{["Courses","My Courses","Courses & Diplomas","Groups & Instructors","Recordings & Resources"].includes(page)&&<LearningPanel key={page} session={session} ar={ar} page={page}/>}<button className="mt-8 rounded-lg border px-4 py-2" onClick={()=>go(management?"Overview":"Welcome")}>{tr("Back to overview","العودة للرئيسية")}</button></section>}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{admin.slice(1,7).map(x=>x[0]).map((t,i)=><article key={t} className="overflow-hidden rounded-2xl border bg-white"><div className={"flex h-28 items-end p-5 text-3xl font-black text-white "+["bg-teal-700","bg-indigo-700","bg-slate-700"][i%3]}>0{i+1}</div><div className="p-5"><h3 className="font-bold">{t}</h3><p className="mt-2 text-xs text-slate-500">{tr("Sample content","محتوى تجريبي")}</p><button className="mt-4 text-sm font-semibold text-teal-700" onClick={()=>go(management?t:"My Courses")}>{tr("Open section","فتح القسم")} →</button></div></article>)}</div>
+        </>}</> : <section className="rounded-2xl border bg-white p-6"><h1 className="text-3xl font-bold">{label?tr(label[0],label[1]):page}</h1><p className="mt-3 text-slate-500">{tr("Section preview — live functionality will be implemented and tested separately.","معاينة القسم — سيتم تنفيذ الوظائف الفعلية واختبارها بشكل مستقل.")}</p>{page==="Search" && <><input aria-label="Search sections" className="mt-5 w-full rounded-lg border p-3" value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search sections","ابحث في الأقسام")}/><div className="mt-4 grid gap-2">{student.filter(x=>x.join(" ").toLowerCase().includes(search.toLowerCase())).map(([en,a])=><button key={en} className="rounded border p-3 text-start" onClick={()=>go(en)}>{tr(en,a)}</button>)}</div></>}{["Courses","My Courses","Courses & Diplomas","Groups & Instructors","Recordings & Resources"].includes(page)&&<LearningPanel key={page} session={session} ar={ar} page={page}/>}<button className="mt-8 rounded-lg border px-4 py-2" onClick={()=>go(management?"Overview":"Welcome")}>{tr("Back to overview","العودة للرئيسية")}</button></section>}
       </main>
     </div>
   </div>;
