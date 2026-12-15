@@ -44,8 +44,7 @@ function Preview() {
     if(hash.get("type")==="recovery" && token){setRecoveryToken(token);window.history.replaceState(null,"",window.location.pathname+window.location.search);}
   },[]);
   useEffect(()=>{
-
-  if(!session) return;
+    if(!session) return;
     const timer=window.setInterval(()=>{
       void refreshSession(session.refresh_token).then(async s=>{
         const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);
@@ -60,7 +59,7 @@ function Preview() {
     try {
       if(mode==="signup"){await signUp(email,password);setNotice("Check your email / راجع بريدك الإلكتروني");}
       else if(mode==="recover"){await recover(email);setNotice("Check your email / راجع بريدك الإلكتروني");}
-      else {const s=await signIn(email,password); await ensureProfile(s); const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);setPassword("");}
+      else {const s=await signIn(email,password); await ensureProfile(s); const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);setInstructor(r.some(x=>x.role==="instructor"));setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);setPassword("");}
     } catch {setNotice("Unable to complete request / تعذر تنفيذ الطلب");}
     finally {setBusy(false);}
   }
