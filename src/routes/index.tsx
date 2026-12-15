@@ -1,3 +1,4 @@
+import { SalesInsights } from "../components/sales-insights";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { CertificateVerification } from "../components/certificate-verification";
@@ -44,8 +45,7 @@ function Preview() {
     if(hash.get("type")==="recovery" && token){setRecoveryToken(token);window.history.replaceState(null,"",window.location.pathname+window.location.search);}
   },[]);
   useEffect(()=>{
-
-  if(!session) return;
+    if(!session) return;
     const timer=window.setInterval(()=>{
       void refreshSession(session.refresh_token).then(async s=>{
         const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);
@@ -60,7 +60,7 @@ function Preview() {
     try {
       if(mode==="signup"){await signUp(email,password);setNotice("Check your email / راجع بريدك الإلكتروني");}
       else if(mode==="recover"){await recover(email);setNotice("Check your email / راجع بريدك الإلكتروني");}
-      else {const s=await signIn(email,password); await ensureProfile(s); const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);setPassword("");}
+      else {const s=await signIn(email,password); await ensureProfile(s); const [r,g]=await Promise.all([roles(s.access_token),grants(s.access_token)]);setInstructor(r.some(x=>x.role==="instructor"));setAllowed(canManage(r));setMemberships(activeGrants(g).map(x=>x.kind));setSession(s);setPassword("");}
     } catch {setNotice("Unable to complete request / تعذر تنفيذ الطلب");}
     finally {setBusy(false);}
   }
@@ -97,7 +97,7 @@ function Preview() {
           {!management?<StudentHome session={session} ar={ar} go={go}/>:<><div className="mt-7 grid gap-4 sm:grid-cols-3">{(management?[["48,500 EGP","Collected revenue"],["96","Enrollments"],["180","Pro members"]]:[["3","My courses"],["2","Upcoming workshops"],["1","Certificates"]]).map(([v,t])=><article key={t} className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">{t}</p><p className="mt-2 text-3xl font-bold">{v}</p><p className="mt-2 text-xs text-slate-500">Demo</p></article>)}</div>
           <h2 className="mb-4 mt-9 text-xl font-bold">{management?tr("Management workspace","مساحة الإدارة"):tr("Continue learning","استكمل التعلم")}</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{admin.slice(1,7).map(x=>x[0]).map((t,i)=><article key={t} className="overflow-hidden rounded-2xl border bg-white"><div className={"flex h-28 items-end p-5 text-3xl font-black text-white "+["bg-teal-700","bg-indigo-700","bg-slate-700"][i%3]}>0{i+1}</div><div className="p-5"><h3 className="font-bold">{t}</h3><p className="mt-2 text-xs text-slate-500">{tr("Sample content","محتوى تجريبي")}</p><button className="mt-4 text-sm font-semibold text-teal-700" onClick={()=>go(management?t:"My Courses")}>{tr("Open section","فتح القسم")} →</button></div></article>)}</div>
-        </>}</> : <section className="rounded-2xl border bg-white p-6"><h1 className="text-3xl font-bold">{label?tr(label[0],label[1]):page}</h1>{management&&page==="Search" && <><input aria-label="Search sections" className="mt-5 w-full rounded-lg border p-3" value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search sections","ابحث في الأقسام")}/><div className="mt-4 grid gap-2">{student.filter(x=>x.join(" ").toLowerCase().includes(search.toLowerCase())).map(([en,a])=><button key={en} className="rounded border p-3 text-start" onClick={()=>go(en)}>{tr(en,a)}</button>)}</div></>}{!management&&instructor&&page==="Instructor Dashboard"&&<ManagementWorkspace key={page} session={session} ar={ar} page={page}/>}{management&&allowed&&["Workshops & Events","Projects & Assessments","Certificates","Student Services","Attendance","CRM & Leads","Orders & Payments","Memberships","Pricing & Discounts"].includes(page)&&<ManagementWorkspace key={page} session={session} ar={ar} page={page}/>}{!management&&["Events","Resources","Search","Bookmarks","Notifications","Messages","Profile","My Projects","Certifications","Support"].includes(page)&&<StudentWorkspace key={page} session={session} ar={ar} page={page} go={go}/>}{["Courses","My Courses","Courses & Diplomas","Groups & Instructors","Recordings & Resources"].includes(page)&&<LearningPanel key={page} session={session} ar={ar} page={page}/>}<button className="mt-8 rounded-lg border px-4 py-2" onClick={()=>go(management?"Overview":"Welcome")}>{tr("Back to overview","العودة للرئيسية")}</button></section>}
+        </>}</> : <section className="rounded-2xl border bg-white p-6"><h1 className="text-3xl font-bold">{label?tr(label[0],label[1]):page}</h1>{management&&page==="Search" && <><input aria-label="Search sections" className="mt-5 w-full rounded-lg border p-3" value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search sections","ابحث في الأقسام")}/><div className="mt-4 grid gap-2">{student.filter(x=>x.join(" ").toLowerCase().includes(search.toLowerCase())).map(([en,a])=><button key={en} className="rounded border p-3 text-start" onClick={()=>go(en)}>{tr(en,a)}</button>)}</div></>}{!management&&instructor&&page==="Instructor Dashboard"&&<ManagementWorkspace key={page} session={session} ar={ar} page={page}/>}{management&&allowed&&["Workshops & Events","Projects & Assessments","Certificates","Student Services","Attendance","CRM & Leads","Orders & Payments","Memberships","Pricing & Discounts"].includes(page)&&<ManagementWorkspace key={page} session={session} ar={ar} page={page}/>}{management&&allowed&&page==="CRM & Leads"&&<SalesInsights session={session} ar={ar}/>}{!management&&["Events","Resources","Search","Bookmarks","Notifications","Messages","Profile","My Projects","Certifications","Support"].includes(page)&&<StudentWorkspace key={page} session={session} ar={ar} page={page} go={go}/>}{["Courses","My Courses","Courses & Diplomas","Groups & Instructors","Recordings & Resources"].includes(page)&&<LearningPanel key={page} session={session} ar={ar} page={page}/>}<button className="mt-8 rounded-lg border px-4 py-2" onClick={()=>go(management?"Overview":"Welcome")}>{tr("Back to overview","العودة للرئيسية")}</button></section>}
       </main>
     </div>
   </div>;
