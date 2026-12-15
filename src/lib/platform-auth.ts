@@ -42,6 +42,6 @@ export async function uploadLearningFile(file:File,token:string){
  return path;
 }
 export async function signedLearningFile(path:string,token:string){
- const result=await request<{signedURL:string}>("/storage/v1/object/sign/learning-private/"+encodeURIComponent(path),token,{expiresIn:300});
+ const result=await request<{signedURL:string}>("/storage/v1/object/sign/learning-private/"+encodeURIComponent(path),token,{expiresIn:3600});
  return base+"/storage/v1"+result.signedURL;
 }
