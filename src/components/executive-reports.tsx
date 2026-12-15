@@ -4,7 +4,7 @@ type R={id:string;[k:string]:unknown};
 export function ExecutiveReports({session,ar,go}:{session:Session;ar:boolean;go:(p:string)=>void}){
 const [d,setD]=useState<Record<string,R[]>>({}),[from,setFrom]=useState(""),[to,setTo]=useState(""),[branch,setBranch]=useState(""),[target,setTarget]=useState(0),[expenses,setExpenses]=useState(0),[error,setError]=useState("");
 const tr=(e:string,a:string)=>ar?a:e;
-useEffect(()=>{let live=true;const tables=["sales_payments","payment_reconciliation","sales_orders","branches","learning_groups","enrollments","attendance","crm_opportunities","profiles"];Promise.all(tables.map(t=>request<R[]>("/rest/v1/"+t+"?select=*",session.access_token))).then(rows=>{if(live)setD(Object.fromEntries(tables.map((t,i)=>[t,rows[i]])))}).catch(()=>{if(live)setError(tr("Unable to load reports","تعذر تحميل التقارير"))});return()=>{live=false}},[session.access_token]);
+useEffect(()=>{let live=true;const tables=["sales_payments","payment_reconciliation","sales_orders","branches","learning_groups","enrollments","attendance","crm_opportunities","profiles"];Promise.all(tables.map(t=>request<R[]>("/rest/v1/"+t+"?select=*",session.access_token))).then(rows=>{if(live)setD(Object.fromEntries(tables.map((t,i)=>[t,rows[i]??[]])))}).catch(()=>{if(live)setError(tr("Unable to load reports","تعذر تحميل التقارير"))});return()=>{live=false}},[session.access_token]);
 const within=(v:unknown)=>{const day=String(v??"").slice(0,10);return (!from||day>=from)&&(!to||day<=to)};
 const groups=d["learning_groups"]??[],enroll=d["enrollments"]??[],att=d["attendance"]??[],payments=d["sales_payments"]??[],recon=d["payment_reconciliation"]??[],opps=d["crm_opportunities"]??[];
 const netRows=recon.filter(r=>within(payments.find(p=>p.id===r.id)?.["created_at"]));
