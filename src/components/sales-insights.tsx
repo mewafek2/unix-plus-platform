@@ -4,7 +4,7 @@ type Row={id:string;[key:string]:unknown};
 export function SalesInsights({session,ar}:{session:Session;ar:boolean}){
 const [data,setData]=useState<Record<string,Row[]>>({}),[customer,setCustomer]=useState(""),[rate,setRate]=useState(0),[error,setError]=useState(false);
 const tr=(e:string,a:string)=>ar?a:e;
-useEffect(()=>{let live=true;const tables=["crm_customers","crm_opportunities","sales_orders","payment_reconciliation"];Promise.all(tables.map(t=>request<Row[]>("/rest/v1/"+t+"?select=*",session.access_token))).then(rows=>{if(live)setData(Object.fromEntries(tables.map((t,i)=>[t,rows[i]])));}).catch(()=>{if(live)setError(true)});return()=>{live=false}},[session.access_token]);
+useEffect(()=>{let live=true;const tables=["crm_customers","crm_opportunities","sales_orders","payment_reconciliation"];Promise.all(tables.map(t=>request<Row[]>("/rest/v1/"+t+"?select=*",session.access_token))).then(rows=>{if(live)setData(Object.fromEntries(tables.map((t,i)=>[t,rows[i]??[]])));}).catch(()=>{if(live)setError(true)});return()=>{live=false}},[session.access_token]);
 const customers=data["crm_customers"]??[],opps=data["crm_opportunities"]??[],orders=data["sales_orders"]??[],payments=data["payment_reconciliation"]??[];
 const weights:Record<string,number>={new:.1,contacted:.25,interested:.5,proposal:.75,won:0,lost:0};
 const forecast=opps.reduce((n,r)=>n+Number(r["expected_value"]??0)*(weights[String(r["stage"])]??0),0);
