@@ -1,0 +1,17 @@
+create schema if not exists private;
+create function private.validate_group_instructor() returns trigger language plpgsql security definer set search_path='' as $$ begin if new.instructor_id is not null and not exists(select 1 from public.staff_roles s where s.user_id=new.instructor_id and s.role='instructor' and (s.branch_id is null or s.branch_id=new.branch_id)) then raise exception 'Instructor role required for this branch'; end if; return new; end $$;
+revoke all on function private.validate_group_instructor() from public,anon,authenticated;
+create trigger validate_group_instructor before insert or update of instructor_id,branch_id on public.learning_groups for each row execute function private.validate_group_instructor();
+create policy admin_grant_read on public.access_grants for select to authenticated using(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin')));
+grant insert,update on public.access_grants to authenticated;
+create policy admin_grant_insert on public.access_grants for insert to authenticated with check(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin')));
+create policy admin_grant_update on public.access_grants for update to authenticated using(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin'))) with check(exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin')));
+create policy version_independent_grant on public.program_versions for select to authenticated using(exists(select 1 from public.access_grants a where a.user_id=(select auth.uid()) and a.kind in ('enrollment','pro','workshop','recording') and a.resource_id=program_versions.program_id and a.revoked_at is null and a.starts_at<=now() and (a.ends_at is null or a.ends_at>now())));
+update storage.buckets set allowed_mime_types=array['application/pdf','text/html','video/mp4','video/webm'],file_size_limit=52428800 where id='learning-private';
+create view public.instructor_directory with (security_invoker=true) as select distinct p.id,p.display_name from public.profiles p join public.staff_roles s on s.user_id=p.id where s.role='instructor';
+grant select on public.instructor_directory to authenticated;
+create function private.is_global_manager() returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.staff_roles where user_id=(select auth.uid()) and branch_id is null and role in ('owner','admin')) $$;
+revoke all on function private.is_global_manager() from public,anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_global_manager() to authenticated;
+create policy manager_staff_read on public.staff_roles for select to authenticated using(private.is_global_manager());

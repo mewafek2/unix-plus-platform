@@ -35,9 +35,10 @@ export async function ensureProfile(session:Session):Promise<Profile> {
 
 export async function uploadLearningFile(file:File,token:string){
  const ext=file.name.toLowerCase().split(".").pop();
- if(!["pdf","html","htm"].includes(ext??"")||file.size>20971520)throw Error("PDF or HTML, max 20 MB");
- const path=crypto.randomUUID()+"."+(ext==="pdf"?"pdf":"html");
- const res=await fetch(base+"/storage/v1/object/learning-private/"+path,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":ext==="pdf"?"application/pdf":"text/html","x-upsert":"false"},body:file});
+ const mime=ext==="mp4"?"video/mp4":ext==="webm"?"video/webm":ext==="pdf"?"application/pdf":"text/html";
+ if(!["pdf","html","htm","mp4","webm"].includes(ext??"")||file.size>(mime.startsWith("video/")?52428800:20971520))throw Error("PDF/HTML max 20 MB; video max 50 MB");
+ const path=crypto.randomUUID()+"."+(ext==="htm"?"html":ext);
+ const res=await fetch(base+"/storage/v1/object/learning-private/"+path,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":mime,"x-upsert":"false"},body:file});
  if(!res.ok)throw Error("Upload failed");
  return path;
 }
