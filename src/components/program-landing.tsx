@@ -24,8 +24,8 @@ export function getLandingData(program: PublicProgram): LandingData {
     description:"ده متصوّر في ستوديو؟ في الورشة هتتعلم إزاي تحوّل صورة عادية لمنتجك إلى إعلان بصري وفيديو قصير. اتفرج على أمثلة الشغل، وشوف محتوى الأيام الثلاثة. ولو مناسب ليك، سجّل بياناتك في نهاية الصفحة.",
     organizer,cover:{src:"/landing/cover.webp",alt:"إعلان ورشة أخرج إعلانك"},
     panels:[
-      {src:"/landing/sneaker.webp",alt:"ثلاثة مشاهد سينمائية لحذاء داخل المنزل",label:"اليوم الأول",title:outline[0].title,description:"صورة واحدة من منتجك، ومشاهد مختلفة تحكي قصصًا جديدة."},
-      {src:"/landing/cake.webp",alt:"إعلان الورشة بصورة كيكة بطلة الفيلم",label:"اليومان الثاني والثالث",title:outline[1].title,description:"حوّل فكرتك إلى تصميم إعلاني واضح، وتعلّم إخراج الفيديو بإيدك."}
+      {src:"/landing/sneaker.webp",alt:"ثلاثة مشاهد سينمائية لحذاء داخل المنزل",label:"اليوم الأول",title:outline[0]!.title,description:"صورة واحدة من منتجك، ومشاهد مختلفة تحكي قصصًا جديدة."},
+      {src:"/landing/cake.webp",alt:"إعلان الورشة بصورة كيكة بطلة الفيلم",label:"اليومان الثاني والثالث",title:outline[1]!.title,description:"حوّل فكرتك إلى تصميم إعلاني واضح، وتعلّم إخراج الفيديو بإيدك."}
     ],outline,samplePrice:400,
   };
 }

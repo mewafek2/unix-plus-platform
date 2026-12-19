@@ -19,6 +19,7 @@ jobs:
         with:
           bun-version: '1.3.5'
       - run: bun install --frozen-lockfile
+      # Generate TanStack file routes during the build before validating types.
+      - run: bun run build
       - run: bunx tsc --noEmit
       - run: bun run test
-      - run: bun run build
