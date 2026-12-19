@@ -76,7 +76,7 @@ export function GuestCatalog({ar,toggleLanguage,openAuth}:{ar:boolean;toggleLang
   <section id="catalog" dir={ar?"rtl":"ltr"}>
    <h3>{tr("Available programs","البرامج المتاحة")}{status==="ready"&&programs.length>0&&<b>{programs.length}</b>}</h3>
    {programs.length>3&&<input aria-label={tr("Search","بحث")} value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search programs","ابحث عن برنامج")}/>}
-   {status==="loading"?<p role="status">{tr("Loading…","جاري التحميل…")}</p>:status==="error"?<p role="alert">{tr("Catalog unavailable","تعذر تحميل البرامج")}</p>:matches.length?<div className="courses">{matches.map(p=><button key={p.id} className="course" onClick={()=>openAuth("signup")}><em>{kind(p.kind)}</em><strong dir="auto">{ar?p.title_ar:p.title_en}</strong><span className="under">{tr("Enroll now","سجّل الآن")}<ArrowUpRight/></span></button>)}</div>:<p>{programs.length?tr("No matches","لا توجد نتائج"):tr("New programs coming soon.","برامج جديدة قريبًا.")}</p>}
+   {status==="loading"?<p role="status">{tr("Loading…","جاري التحميل…")}</p>:status==="error"?<p role="alert">{tr("Catalog unavailable","تعذر تحميل البرامج")}</p>:matches.length?<div className="courses">{matches.map(p=><a key={p.id} className="course" href={"/programs/"+encodeURIComponent(p.id)}><em>{kind(p.kind)}</em><strong dir="auto">{ar?p.title_ar:p.title_en}</strong><span className="under">{tr("View details","عرض التفاصيل")}<ArrowUpRight/></span></a>)}</div>:<p>{programs.length?tr("No matches","لا توجد نتائج"):tr("New programs coming soon.","برامج جديدة قريبًا.")}</p>}
   </section>
   <section className="tracks"><div><h2>PROGRAMS</h2><a className="under" href="#catalog">{tr("All programs","البرامج التدريبية")}<ArrowUpRight/></a></div>{cards([0,1,2])}</section>
   <section className="duo">{cards([3,4])}</section>
@@ -86,7 +86,7 @@ export function GuestCatalog({ar,toggleLanguage,openAuth}:{ar:boolean;toggleLang
   <dialog ref={dialog} dir={ar?"rtl":"ltr"}>
    <button aria-label={tr("Close","إغلاق")} onClick={()=>dialog.current?.close()}><X/></button>
    <h3>{ar?selected[1]:selected[0]}</h3><p>{selected[2]}</p>
-   {topic===3&&status==="ready"&&(workshops.length?workshops.map(p=><button key={p.id} className="result" onClick={()=>{dialog.current?.close();openAuth("signup")}}>{ar?p.title_ar:p.title_en} ↗</button>):<p>{tr("No workshops listed yet.","لا توجد ورش منشورة حاليًا.")}</p>)}
+   {topic===3&&status==="ready"&&(workshops.length?workshops.map(p=><a key={p.id} className="result" href={"/programs/"+encodeURIComponent(p.id)} onClick={()=>dialog.current?.close()}>{ar?p.title_ar:p.title_en} ↗</a>):<p>{tr("No workshops listed yet.","لا توجد ورش منشورة حاليًا.")}</p>)}
    {topic===4?<button className="under" onClick={()=>openAuth("login")}>{tr("Sign in","تسجيل الدخول")} ↗</button>:<a className="under" href="#catalog" onClick={()=>dialog.current?.close()}>{tr("View catalog","تصفّح البرامج")} ↗</a>}
   </dialog>
  </div>;
