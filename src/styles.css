@@ -259,6 +259,12 @@ button:not(:disabled),a {cursor:pointer}
 .studio .duo .tile strong{font-size:clamp(32px,4.6vw,80px)}
 .studio #catalog{padding:3% 6%;background:#303032}
 .studio h3{font-weight:700;font-size:24px;margin-bottom:12px}
+.studio #catalog h3{display:flex;align-items:baseline;gap:12px;font-size:clamp(24px,2.6vw,40px);margin-bottom:22px}
+.studio .courses{display:grid;gap:clamp(14px,1.4vw,24px);grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.studio .course{display:flex;flex-direction:column;align-items:start;gap:16px;min-height:210px;padding:26px;text-align:start;background:#3f3f42;border-top:5px solid var(--orange)}
+.studio .course em{font-style:normal;font-size:13px;font-weight:700;padding:4px 12px;border:1px solid var(--orange);color:var(--orange);border-radius:999px}
+.studio .course strong{font-size:clamp(22px,2vw,32px);line-height:1.25;color:white}
+.studio .course .under{margin-top:auto;font-size:16px;gap:12px;border-color:var(--orange)}
 .studio input,.studio .result{display:block;border:1px solid #ffffff66;padding:10px;margin:10px 0;width:min(100%,460px);text-align:start}
 .studio .ending{padding:0;gap:0;background:#242426}
 .studio .ending section{padding:12%}

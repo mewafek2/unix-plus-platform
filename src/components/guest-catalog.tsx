@@ -43,6 +43,7 @@ export function GuestCatalog({ar,toggleLanguage,openAuth}:{ar:boolean;toggleLang
  const brand=(origin=false)=><span className="wordmark" dir="ltr"><img src="/up-mark.svg" alt=""/><span><span><b className={origin?"origin-u":""}>U</b>NIX</span><span><b className={origin?"origin-p":""}>P</b>LUS</span></span></span>;
  const matches=programs.filter(p=>(p.title_ar+" "+p.title_en).toLowerCase().includes(search.trim().toLowerCase()));
  const workshops=programs.filter(p=>p.kind==="workshop");
+ const kind=(k:string)=>k==="workshop"?tr("Workshop","ورشة"):k==="diploma"?tr("Diploma","دبلومة"):tr("Course","كورس");
  return <div ref={home} className="studio" lang={ar?"ar":"en"} dir="ltr" onKeyDown={e=>{if(e.key==="Escape")setMenu(false)}}>
   <div className="frame">
    <header><a href="#home" aria-label="UNIX PLUS">{brand(true)}</a>
@@ -72,20 +73,20 @@ export function GuestCatalog({ar,toggleLanguage,openAuth}:{ar:boolean;toggleLang
     <span className="ghost end" aria-hidden="true">EDUCATION</span>
    </section>
   </div>
+  <section id="catalog" dir={ar?"rtl":"ltr"}>
+   <h3>{tr("Available programs","البرامج المتاحة")}{status==="ready"&&programs.length>0&&<b>{programs.length}</b>}</h3>
+   {programs.length>3&&<input aria-label={tr("Search","بحث")} value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search programs","ابحث عن برنامج")}/>}
+   {status==="loading"?<p role="status">{tr("Loading…","جاري التحميل…")}</p>:status==="error"?<p role="alert">{tr("Catalog unavailable","تعذر تحميل البرامج")}</p>:matches.length?<div className="courses">{matches.map(p=><button key={p.id} className="course" onClick={()=>openAuth("signup")}><em>{kind(p.kind)}</em><strong dir="auto">{ar?p.title_ar:p.title_en}</strong><span className="under">{tr("Enroll now","سجّل الآن")}<ArrowUpRight/></span></button>)}</div>:<p>{programs.length?tr("No matches","لا توجد نتائج"):tr("New programs coming soon.","برامج جديدة قريبًا.")}</p>}
+  </section>
   <section className="tracks"><div><h2>PROGRAMS</h2><a className="under" href="#catalog">{tr("All programs","البرامج التدريبية")}<ArrowUpRight/></a></div>{cards([0,1,2])}</section>
   <section className="duo">{cards([3,4])}</section>
-  <section id="catalog" dir={ar?"rtl":"ltr"}>
-   <h3>{tr("Available programs","البرامج المتاحة")}</h3>
-   {programs.length>0&&<input aria-label={tr("Search","بحث")} value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Search programs","ابحث عن برنامج")}/>}
-   {status==="loading"?<p role="status">{tr("Loading…","جاري التحميل…")}</p>:status==="error"?<p role="alert">{tr("Catalog unavailable","تعذر تحميل البرامج")}</p>:matches.length?matches.map(p=><button key={p.id} className="result" onClick={()=>openAuth("signup")}>{ar?p.title_ar:p.title_en} ↗</button>):<p>{programs.length?tr("No matches","لا توجد نتائج"):tr("New programs coming soon.","برامج جديدة قريبًا.")}</p>}
-  </section>
   <div className="ending"><section><h2>READY TO<br/>LEVEL UP?</h2><button className="under" onClick={()=>openAuth("login")}>{tr("Sign in","تسجيل الدخول")}<ArrowUpRight/></button></section>
    <button className="about pic5" onClick={()=>show(5)}><span className="photo"/><h2>ABOUT US</h2><ArrowUpRight/></button></div>
   <footer>{brand()}<span>KNOWLEDGE · GROWTH · IMPACT</span><a href="#verify">{tr("Verify certificate","التحقق من الشهادة")}</a></footer>
   <dialog ref={dialog} dir={ar?"rtl":"ltr"}>
    <button aria-label={tr("Close","إغلاق")} onClick={()=>dialog.current?.close()}><X/></button>
    <h3>{ar?selected[1]:selected[0]}</h3><p>{selected[2]}</p>
-   {topic===3&&status==="ready"&&(workshops.length?workshops.map(p=><p key={p.id}>{ar?p.title_ar:p.title_en}</p>):<p>{tr("No workshops listed yet.","لا توجد ورش منشورة حاليًا.")}</p>)}
+   {topic===3&&status==="ready"&&(workshops.length?workshops.map(p=><button key={p.id} className="result" onClick={()=>{dialog.current?.close();openAuth("signup")}}>{ar?p.title_ar:p.title_en} ↗</button>):<p>{tr("No workshops listed yet.","لا توجد ورش منشورة حاليًا.")}</p>)}
    {topic===4?<button className="under" onClick={()=>openAuth("login")}>{tr("Sign in","تسجيل الدخول")} ↗</button>:<a className="under" href="#catalog" onClick={()=>dialog.current?.close()}>{tr("View catalog","تصفّح البرامج")} ↗</a>}
   </dialog>
  </div>;
